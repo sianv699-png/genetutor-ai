@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { API_URL } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 import { effectBadge, mlBadge } from "@/lib/ui";
 import MlExplain from "@/components/MlExplain";
 
@@ -38,19 +38,14 @@ export default function GuestDemo() {
     setExplainFor(null);
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/guest/analyze`, {
+      const data = await apiFetch("/api/guest/analyze", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sequence, reference }),
+        body: { sequence, reference },
+        auth: false,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.detail || "Не удалось выполнить анализ");
-        return;
-      }
       setResult(data);
-    } catch {
-      setError("Не удалось связаться с сервером. Попробуйте позже.");
+    } catch (e) {
+      setError(e.message);
     } finally {
       setLoading(false);
     }
@@ -93,7 +88,7 @@ export default function GuestDemo() {
               }`}
             >
               <span className="font-semibold">{ex.title}</span>
-              <span className={`ml-2 text-xs ${example === ex.id ? "text-white/70" : "muted"}`}>
+              <span className={`ml-2 text-xs ${example === ex.id ? "text-white/90" : "muted"}`}>
                 {ex.note}
               </span>
             </button>
@@ -156,7 +151,7 @@ export default function GuestDemo() {
             </div>
 
             <div className="panel-ink mt-4 min-w-0 p-4">
-              <p className="mono mb-3 text-[10px] text-white/60">DNA SEQUENCE</p>
+              <p className="mono mb-3 text-[10px] text-white/90">DNA SEQUENCE</p>
               <p className="mono break-all text-sm leading-8 tracking-wider sm:text-base">
                 {result.sequence.split("").map((nt, i) => (
                   <span

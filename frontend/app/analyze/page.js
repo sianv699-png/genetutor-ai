@@ -1,11 +1,9 @@
 "use client";
 
-/* eslint-disable react-hooks/set-state-in-effect */
-
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { API_URL, getToken, logout } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
+import { PageError, PageLoader } from "@/components/PageState";
 import { effectBadge, mlBadge, verdictBox, ML_NOTE } from "@/lib/ui";
 import MlExplain from "@/components/MlExplain";
 
@@ -83,7 +81,6 @@ function SourceNote({ source }) {
 }
 
 export default function Analyze() {
-  const router = useRouter();
   const [user, setUser] = useState(null);
 
   const [sequence, setSequence] = useState("");
@@ -98,6 +95,7 @@ export default function Analyze() {
   const [ai, setAi] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState("");
+  const [aiLimit, setAiLimit] = useState(false);
 
   const [shownAnswers, setShownAnswers] = useState({});
   const [answers, setAnswers] = useState({});
@@ -131,27 +129,14 @@ export default function Analyze() {
 
   useEffect(() => {
     async function checkUser() {
-      const token = getToken();
-      if (!token) {
-        router.push("/login");
-        return;
-      }
       try {
-        const res = await fetch(`${API_URL}/api/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) {
-          logout();
-          router.push("/login");
-          return;
-        }
-        setUser(await res.json());
-      } catch {
-        router.push("/login");
+        setUser(await apiFetch("/api/me"));
+      } catch (e) {
+        if (e.status !== 401) setError(e.message);
       }
     }
     checkUser();
-  }, [router]);
+  }, []);
 
   function resetTasks() {
     setShownAnswers({});
@@ -171,7 +156,7 @@ export default function Analyze() {
     setLoading(true);
     const useFiles = Boolean(seqFile || refFile);
     try {
-      let res;
+      let data;
       if (useFiles) {
         // образец и эталон можно передать файлом или текстом, в любом сочетании
         const form = new FormData();
@@ -179,30 +164,9 @@ export default function Analyze() {
         else form.append("sequence_text", sequence);
         if (refFile) form.append("reference_file", refFile);
         else form.append("reference_text", reference);
-        res = await fetch(`${API_URL}/api/analyze/file`, {
-          method: "POST",
-          headers: { Authorization: `Bearer ${getToken()}` },
-          body: form,
-        });
+        data = await apiFetch("/api/analyze/file", { method: "POST", form });
       } else {
-        res = await fetch(`${API_URL}/api/analyze`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${getToken()}`,
-          },
-          body: JSON.stringify({ sequence, reference }),
-        });
-      }
-      const data = await res.json();
-      if (res.status === 401) {
-        logout();
-        router.push("/login");
-        return;
-      }
-      if (!res.ok) {
-        setError(typeof data.detail === "string" ? data.detail : "Ошибка анализа");
-        return;
+        data = await apiFetch("/api/analyze", { method: "POST", body: { sequence, reference } });
       }
       setResult(data);
       setResultCaseId(
@@ -213,8 +177,8 @@ export default function Analyze() {
           ? caseRef.id
           : ""
       );
-    } catch {
-      setError("Не удалось связаться с сервером. Запущен ли бэкенд?");
+    } catch (e) {
+      if (e.status !== 401) setError(e.message);
     } finally {
       setLoading(false);
     }
@@ -230,31 +194,19 @@ export default function Analyze() {
 
   async function handleExplain() {
     setAiError("");
+    setAiLimit(false);
     setAi(null);
     resetTasks();
     setAiLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/explain`, {
+      const data = await apiFetch("/api/explain", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify({ result, tier: caseRef ? caseRef.tier || 0 : 0 }),
+        body: { result, tier: caseRef ? caseRef.tier || 0 : 0 },
       });
-      const data = await res.json();
-      if (res.status === 401) {
-        logout();
-        router.push("/login");
-        return;
-      }
-      if (!res.ok) {
-        setAiError(data.detail || "Ошибка ИИ");
-        return;
-      }
       setAi(data);
-    } catch {
-      setAiError("Не удалось связаться с сервером.");
+    } catch (e) {
+      setAiLimit(e.status === 429);
+      if (e.status !== 401) setAiError(e.message);
     } finally {
       setAiLoading(false);
     }
@@ -265,45 +217,27 @@ export default function Analyze() {
     setCheckErrors((p) => ({ ...p, [i]: "" }));
     setChecking((p) => ({ ...p, [i]: true }));
     try {
-      const res = await fetch(`${API_URL}/api/check`, {
+      const data = await apiFetch("/api/check", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify({
+        body: {
           result,
           question: task.question,
           reference_answer: task.answer,
           student_answer: answers[i] || "",
           topic: task.topic || "",
           case_id: resultCaseId,
-        }),
+        },
       });
-      const data = await res.json();
-      if (res.status === 401) {
-        logout();
-        router.push("/login");
-        return;
-      }
-      if (!res.ok) {
-        setCheckErrors((p) => ({ ...p, [i]: data.detail || "Ошибка проверки" }));
-        return;
-      }
       setChecks((p) => ({ ...p, [i]: data }));
-    } catch {
-      setCheckErrors((p) => ({ ...p, [i]: "Не удалось связаться с сервером." }));
+    } catch (e) {
+      if (e.status !== 401) setCheckErrors((p) => ({ ...p, [i]: e.message }));
     } finally {
       setChecking((p) => ({ ...p, [i]: false }));
     }
   }
 
   if (!user) {
-    return (
-      <main className="flex min-h-[60vh] items-center justify-center">
-        <span className="spinner" />
-      </main>
-    );
+    return error ? <PageError message={error} /> : <PageLoader />;
   }
 
   const mutatedPositions = new Set((result?.mutations || []).map((m) => m.position));
@@ -404,7 +338,7 @@ export default function Analyze() {
 
             <div className="panel-ink min-w-0 p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="mono text-[10px] text-white/60">DNA SEQUENCE</span>
+                <span className="mono text-[10px] text-white/90">DNA SEQUENCE</span>
                 <span className="mono flex gap-3 text-[11px]">
                   {["A", "T", "G", "C"].map((n) => (
                     <span key={n} className={`nt-${n}`}>
@@ -560,10 +494,28 @@ export default function Analyze() {
                 </button>
               </div>
 
-              {aiError && <p className="alert-error mt-5">{aiError}</p>}
+              {aiError && (
+                <div className="alert-error mt-5">
+                  <p>{aiError}</p>
+                  {aiLimit && (
+                    <Link href="/pricing" className="link mt-2 inline-block font-semibold">
+                      Посмотреть тарифы →
+                    </Link>
+                  )}
+                </div>
+              )}
 
               {ai && (
                 <div className="mt-6 flex min-w-0 flex-col gap-6">
+                  {ai.offline && (
+                    <div className="rounded-2xl border-l-4 border-[#e0a526] bg-[#fff7e6] p-4 text-sm leading-6">
+                      <span className="badge b-amber">Резервный режим</span>
+                      <p className="mt-2">
+                        ИИ сейчас недоступен, поэтому объяснение и задания составлены автоматически по
+                        результатам анализа. Попробуйте ещё раз через минуту.
+                      </p>
+                    </div>
+                  )}
                   <div className="card min-w-0 p-5">
                     <p className="label">Объяснение</p>
                     <p className="mt-3 whitespace-pre-line leading-7">{ai.explanation}</p>
@@ -610,6 +562,11 @@ export default function Analyze() {
                             <div className={`${verdictBox(checks[i].verdict)} mt-3`}>
                               <p className="font-semibold">{checks[i].verdict}</p>
                               <p className="mt-1 leading-6">{checks[i].feedback}</p>
+                              {checks[i].offline && (
+                                <p className="mt-2 text-xs">
+                                  Проверено автоматически по ключевым словам, потому что ИИ недоступен.
+                                </p>
+                              )}
 
                               {checks[i].case && (
                                 <p className="mt-2 text-xs">

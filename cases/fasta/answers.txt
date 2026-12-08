@@ -1,0 +1,11 @@
+id	ген	транскрипт	замена	белок	кодон	тип
+hbb-his3-snp	HBB	NM_000518.4	c.9T>C	p.His3=	CAT→CAC	синонимичная
+hbb-hbe	HBB	NM_000518.4	c.79G>A	p.Glu27Lys	GAG→AAG	миссенс (замена аминокислоты)
+hbb-d-punjab	HBB	NM_000518.4	c.364G>C	p.Glu122Gln	GAA→CAA	миссенс (замена аминокислоты)
+hbb-k18-stop	HBB	NM_000518.4	c.52A>T	p.Lys18Ter	AAG→TAG	нонсенс (стоп-кодон)
+hbb-o-arab	HBB	NM_000518.4	c.364G>A	p.Glu122Lys	GAA→AAA	миссенс (замена аминокислоты)
+tp53-p72r	TP53	NM_000546.5	c.215C>G	p.Pro72Arg	CCC→CGC	миссенс (замена аминокислоты)
+tp53-r175h	TP53	NM_000546.5	c.524G>A	p.Arg175His	CGC→CAC	миссенс (замена аминокислоты)
+tp53-r248w	TP53	NM_000546.5	c.742C>T	p.Arg248Trp	CGG→TGG	миссенс (замена аминокислоты)
+tp53-r273h	TP53	NM_000546.5	c.818G>A	p.Arg273His	CGT→CAT	миссенс (замена аминокислоты)
+tp53-r306x	TP53	NM_000546.5	c.916C>T	p.Arg306Ter	CGA→TGA	нонсенс (стоп-кодон)

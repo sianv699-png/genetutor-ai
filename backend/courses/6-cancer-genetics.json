@@ -1,0 +1,281 @@
+{
+  "id": "cancer-genetics",
+  "level": 4,
+  "order": 2,
+  "title": "Генетика рака: ген TP53",
+  "audience": "Студенты старших курсов, медики",
+  "description": "Почему мутации в одном гене встречаются в половине опухолей, чем отличаются горячие точки и как отличить наследственный рак.",
+  "lessons": [
+    {
+      "id": "p53-guardian",
+      "title": "p53 — страж генома",
+      "minutes": 8,
+      "status": "ready",
+      "theory": [
+        {
+          "type": "p",
+          "text": "Ген TP53 кодирует белок p53. Когда ДНК клетки повреждена, p53 включает гены, которые останавливают деление, запускают ремонт ДНК или, если повреждение слишком сильное, гибель клетки (апоптоз)."
+        },
+        {
+          "type": "p",
+          "text": "Поэтому p53 называют «стражем генома». Если он не работает, клетка с ошибками в ДНК продолжает делиться и накапливает новые мутации — так начинается опухоль."
+        },
+        {
+          "type": "h",
+          "text": "Ген-онкосупрессор"
+        },
+        {
+          "type": "p",
+          "text": "TP53 — онкосупрессор: он защищает от рака, а опасна потеря его функции. Мутации TP53 находят примерно в половине опухолей человека — больше, чем в любом другом гене."
+        },
+        {
+          "type": "note",
+          "text": "Белок p53 работает как фактор транскрипции: связывается с ДНК и включает нужные гены. Поэтому особенно опасны мутации в той части белка, которая связывается с ДНК."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "question": "Что делает p53, если ДНК клетки повреждена?",
+          "options": [
+            "Ускоряет деление",
+            "Останавливает деление и запускает ремонт",
+            "Удваивает хромосомы",
+            "Синтезирует гемоглобин"
+          ],
+          "answer": 1,
+          "explanation": "p53 даёт клетке время исправить ДНК или запускает её гибель."
+        },
+        {
+          "id": "q2",
+          "question": "Почему TP53 называют онкосупрессором?",
+          "options": [
+            "Он вызывает рак",
+            "Он защищает от рака",
+            "Он есть только в опухолях",
+            "Он кодирует антитела"
+          ],
+          "answer": 1,
+          "explanation": "Онкосупрессоры защищают от опухолей, опасна потеря их функции."
+        },
+        {
+          "id": "q3",
+          "question": "Как часто мутации TP53 встречаются в опухолях человека?",
+          "options": [
+            "Почти никогда",
+            "Примерно в половине",
+            "Только при раке крови",
+            "Во всех без исключения"
+          ],
+          "answer": 1,
+          "explanation": "Это самый часто мутирующий ген в опухолях."
+        },
+        {
+          "id": "q4",
+          "question": "Почему опасны мутации в ДНК-связывающей части p53?",
+          "options": [
+            "Белок перестаёт включать защитные гены",
+            "Белок становится длиннее",
+            "Меняется группа крови",
+            "Клетка перестаёт делиться"
+          ],
+          "answer": 0,
+          "explanation": "p53 работает, связываясь с ДНК."
+        }
+      ],
+      "ask": [
+        "Что такое апоптоз?",
+        "Чем онкосупрессоры отличаются от онкогенов?"
+      ]
+    },
+    {
+      "id": "hotspots",
+      "title": "Горячие точки TP53",
+      "minutes": 9,
+      "status": "ready",
+      "theory": [
+        {
+          "type": "p",
+          "text": "Мутации TP53 в опухолях распределены неравномерно: большая часть — миссенс-замены в нескольких кодонах ДНК-связывающей части. Их называют горячими точками: R175, G245, R248, R249, R273, R282."
+        },
+        {
+          "type": "h",
+          "text": "Два механизма"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Структурные мутации (например, R175H, G245S) нарушают укладку белка: p53 теряет правильную форму.",
+            "Контактные мутации (R248W, R248Q, R273H) затрагивают аминокислоты, которые прямо касаются ДНК: форма белка сохраняется, но связаться с ДНК он не может."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Многие горячие точки — аргинины, кодоны которых содержат пару CG. Такие места в ДНК мутируют особенно часто, поэтому замены вроде CGG → TGG встречаются снова и снова."
+        },
+        {
+          "type": "note",
+          "text": "Нейросеть GeneTutor видит свойства замены, но не знает, касается ли аминокислота ДНК. Сравните её оценки для разных горячих точек в разделе «Кейсы»."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "question": "Что такое горячая точка мутаций?",
+          "options": [
+            "Кодон, где мутации встречаются особенно часто",
+            "Участок без мутаций",
+            "Стоп-кодон",
+            "Место начала трансляции"
+          ],
+          "answer": 0,
+          "explanation": "Горячие точки — повторяющиеся позиции мутаций в опухолях."
+        },
+        {
+          "id": "q2",
+          "question": "Чем контактная мутация отличается от структурной?",
+          "options": [
+            "Контактная обрывает белок",
+            "Контактная мешает связыванию с ДНК при сохранённой форме",
+            "Структурная не меняет белок",
+            "Это одно и то же"
+          ],
+          "answer": 1,
+          "explanation": "Контактные мутации затрагивают аминокислоты, касающиеся ДНК."
+        },
+        {
+          "id": "q3",
+          "question": "Какая из мутаций — структурная?",
+          "options": [
+            "R248W",
+            "R273H",
+            "R175H",
+            "R248Q"
+          ],
+          "answer": 2,
+          "explanation": "R175H нарушает укладку белка."
+        },
+        {
+          "id": "q4",
+          "question": "Почему многие горячие точки — аргинины?",
+          "options": [
+            "Аргинин самый большой",
+            "Их кодоны содержат часто мутирующую пару CG",
+            "Аргинин не нужен белку",
+            "Так записано в ClinVar"
+          ],
+          "answer": 1,
+          "explanation": "Пары CG в ДНК мутируют чаще других мест."
+        }
+      ],
+      "practice": {
+        "type": "analyze",
+        "title": "Найдите контактную мутацию",
+        "task": "Сравните TP53 с эталоном. Найдите замену, запишите её по HGVS и посмотрите объяснение оценки нейросети.",
+        "sequence": "ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCAGACCTATGGAAACTACTTCCTGAAAACAACGTTCTGTCCCCCTTGCCGTCCCAAGCAATGGATGATTTGATGCTGTCCCCGGACGATATTGAACAATGGTTCACTGAAGACCCAGGTCCAGATGAAGCTCCCAGAATGCCAGAGGCTGCTCCCCCCGTGGCCCCTGCACCAGCAGCTCCTACACCGGCGGCCCCTGCACCAGCCCCCTCCTGGCCCCTGTCATCTTCTGTCCCTTCCCAGAAAACCTACCAGGGCAGCTACGGTTTCCGTCTGGGCTTCTTGCATTCTGGGACAGCCAAGTCTGTGACTTGCACGTACTCCCCTGCCCTCAACAAGATGTTTTGCCAACTGGCCAAGACCTGCCCTGTGCAGCTGTGGGTTGATTCCACACCCCCGCCCGGCACCCGCGTCCGCGCCATGGCCATCTACAAGCAGTCACAGCACATGACGGAGGTTGTGAGGCGCTGCCCCCACCATGAGCGCTGCTCAGATAGCGATGGTCTGGCCCCTCCTCAGCATCTTATCCGAGTGGAAGGAAATTTGCGTGTGGAGTATTTGGATGACAGAAACACTTTTCGACATAGTGTGGTGGTGCCCTATGAGCCGCCTGAGGTTGGCTCTGACTGTACCACCATCCACTACAACTACATGTGTAACAGTTCCTGCATGGGCGGCATGAACCGGAGGCCCATCCTCACCATCATCACACTGGAAGACTCCAGTGGTAATCTACTGGGACGGAACAGCTTTGAGGTGCATGTTTGTGCCTGTCCTGGGAGAGACCGGCGCACAGAGGAAGAGAATCTCCGCAAGAAAGGGGAGCCTCACCACGAGCTGCCCCCAGGGAGCACTAAGCGAGCACTGCCCAACAACACCAGCTCCTCTCCCCAGCCAAAGAAGAAACCACTGGATGGAGAATATTTCACCCTTCAGATCCGTGGGCGTGAGCGCTTCGAGATGTTCCGAGAGCTGAATGAGGCCTTGGAACTCAAGGATGCCCAGGCTGGGAAGGAGCCAGGGGGGAGCAGGGCTCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTGACTCAGACTGA",
+        "reference": "ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCAGACCTATGGAAACTACTTCCTGAAAACAACGTTCTGTCCCCCTTGCCGTCCCAAGCAATGGATGATTTGATGCTGTCCCCGGACGATATTGAACAATGGTTCACTGAAGACCCAGGTCCAGATGAAGCTCCCAGAATGCCAGAGGCTGCTCCCCCCGTGGCCCCTGCACCAGCAGCTCCTACACCGGCGGCCCCTGCACCAGCCCCCTCCTGGCCCCTGTCATCTTCTGTCCCTTCCCAGAAAACCTACCAGGGCAGCTACGGTTTCCGTCTGGGCTTCTTGCATTCTGGGACAGCCAAGTCTGTGACTTGCACGTACTCCCCTGCCCTCAACAAGATGTTTTGCCAACTGGCCAAGACCTGCCCTGTGCAGCTGTGGGTTGATTCCACACCCCCGCCCGGCACCCGCGTCCGCGCCATGGCCATCTACAAGCAGTCACAGCACATGACGGAGGTTGTGAGGCGCTGCCCCCACCATGAGCGCTGCTCAGATAGCGATGGTCTGGCCCCTCCTCAGCATCTTATCCGAGTGGAAGGAAATTTGCGTGTGGAGTATTTGGATGACAGAAACACTTTTCGACATAGTGTGGTGGTGCCCTATGAGCCGCCTGAGGTTGGCTCTGACTGTACCACCATCCACTACAACTACATGTGTAACAGTTCCTGCATGGGCGGCATGAACCGGAGGCCCATCCTCACCATCATCACACTGGAAGACTCCAGTGGTAATCTACTGGGACGGAACAGCTTTGAGGTGCGTGTTTGTGCCTGTCCTGGGAGAGACCGGCGCACAGAGGAAGAGAATCTCCGCAAGAAAGGGGAGCCTCACCACGAGCTGCCCCCAGGGAGCACTAAGCGAGCACTGCCCAACAACACCAGCTCCTCTCCCCAGCCAAAGAAGAAACCACTGGATGGAGAATATTTCACCCTTCAGATCCGTGGGCGTGAGCGCTTCGAGATGTTCCGAGAGCTGAATGAGGCCTTGGAACTCAAGGATGCCCAGGCTGGGAAGGAGCCAGGGGGGAGCAGGGCTCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTGACTCAGACTGA"
+      },
+      "ask": [
+        "Почему пары CG мутируют чаще?",
+        "Можно ли восстановить работу мутантного p53?"
+      ]
+    },
+    {
+      "id": "germline-somatic",
+      "title": "Наследственный или приобретённый рак",
+      "minutes": 8,
+      "status": "ready",
+      "theory": [
+        {
+          "type": "p",
+          "text": "Большинство мутаций TP53 соматические: они возникают в клетках опухоли в течение жизни и не передаются детям."
+        },
+        {
+          "type": "p",
+          "text": "Иногда мутация TP53 есть во всех клетках организма с рождения — она герминальная, получена от родителя. Это синдром Ли-Фраумени: высокий риск сарком, рака молочной железы, опухолей мозга и других опухолей, часто в молодом возрасте. Наследуется по аутосомно-доминантному типу."
+        },
+        {
+          "type": "h",
+          "text": "Как отличить"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Соматическую мутацию находят в ткани опухоли, но не в крови.",
+            "Герминальную мутацию находят в крови или слюне, то есть во всех клетках.",
+            "Подозрение на наследственный рак вызывают опухоли у нескольких родственников и в молодом возрасте."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Не каждый вариант опасен"
+        },
+        {
+          "type": "p",
+          "text": "Вариант P72R (Pro72Arg) встречается у очень многих здоровых людей и считается полиморфизмом. Поэтому найденную замену всегда сверяют с базами вариантов и частотами в популяции."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "question": "Чем соматическая мутация отличается от герминальной?",
+          "options": [
+            "Соматическая есть только в опухоли и не наследуется",
+            "Соматическая передаётся детям",
+            "Герминальная есть только в опухоли",
+            "Ничем"
+          ],
+          "answer": 0,
+          "explanation": "Соматические мутации возникают в течение жизни в отдельных клетках."
+        },
+        {
+          "id": "q2",
+          "question": "Как наследуется синдром Ли-Фраумени?",
+          "options": [
+            "Аутосомно-рецессивно",
+            "X-сцепленно",
+            "Аутосомно-доминантно",
+            "Не наследуется"
+          ],
+          "answer": 2,
+          "explanation": "Достаточно одной копии мутации TP53."
+        },
+        {
+          "id": "q3",
+          "question": "Где ищут герминальную мутацию?",
+          "options": [
+            "Только в опухоли",
+            "В крови или слюне",
+            "В волосах родителей",
+            "В воздухе"
+          ],
+          "answer": 1,
+          "explanation": "Герминальная мутация есть во всех клетках, поэтому её находят в крови."
+        },
+        {
+          "id": "q4",
+          "question": "Вариант P72R встречается у множества здоровых людей. Как его скорее всего классифицируют?",
+          "options": [
+            "Патогенный",
+            "Вероятно патогенный",
+            "Доброкачественный полиморфизм",
+            "Нонсенс-мутация"
+          ],
+          "answer": 2,
+          "explanation": "Высокая частота у здоровых — довод в пользу доброкачественности."
+        }
+      ],
+      "practice": {
+        "type": "analyze",
+        "title": "Проверьте полиморфизм P72R",
+        "task": "Найдите замену в TP53 и посмотрите оценку нейросети. Согласуется ли она с тем, что вариант часто встречается у здоровых людей?",
+        "sequence": "ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCAGACCTATGGAAACTACTTCCTGAAAACAACGTTCTGTCCCCCTTGCCGTCCCAAGCAATGGATGATTTGATGCTGTCCCCGGACGATATTGAACAATGGTTCACTGAAGACCCAGGTCCAGATGAAGCTCCCAGAATGCCAGAGGCTGCTCCCCGCGTGGCCCCTGCACCAGCAGCTCCTACACCGGCGGCCCCTGCACCAGCCCCCTCCTGGCCCCTGTCATCTTCTGTCCCTTCCCAGAAAACCTACCAGGGCAGCTACGGTTTCCGTCTGGGCTTCTTGCATTCTGGGACAGCCAAGTCTGTGACTTGCACGTACTCCCCTGCCCTCAACAAGATGTTTTGCCAACTGGCCAAGACCTGCCCTGTGCAGCTGTGGGTTGATTCCACACCCCCGCCCGGCACCCGCGTCCGCGCCATGGCCATCTACAAGCAGTCACAGCACATGACGGAGGTTGTGAGGCGCTGCCCCCACCATGAGCGCTGCTCAGATAGCGATGGTCTGGCCCCTCCTCAGCATCTTATCCGAGTGGAAGGAAATTTGCGTGTGGAGTATTTGGATGACAGAAACACTTTTCGACATAGTGTGGTGGTGCCCTATGAGCCGCCTGAGGTTGGCTCTGACTGTACCACCATCCACTACAACTACATGTGTAACAGTTCCTGCATGGGCGGCATGAACCGGAGGCCCATCCTCACCATCATCACACTGGAAGACTCCAGTGGTAATCTACTGGGACGGAACAGCTTTGAGGTGCGTGTTTGTGCCTGTCCTGGGAGAGACCGGCGCACAGAGGAAGAGAATCTCCGCAAGAAAGGGGAGCCTCACCACGAGCTGCCCCCAGGGAGCACTAAGCGAGCACTGCCCAACAACACCAGCTCCTCTCCCCAGCCAAAGAAGAAACCACTGGATGGAGAATATTTCACCCTTCAGATCCGTGGGCGTGAGCGCTTCGAGATGTTCCGAGAGCTGAATGAGGCCTTGGAACTCAAGGATGCCCAGGCTGGGAAGGAGCCAGGGGGGAGCAGGGCTCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTGACTCAGACTGA",
+        "reference": "ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCAGACCTATGGAAACTACTTCCTGAAAACAACGTTCTGTCCCCCTTGCCGTCCCAAGCAATGGATGATTTGATGCTGTCCCCGGACGATATTGAACAATGGTTCACTGAAGACCCAGGTCCAGATGAAGCTCCCAGAATGCCAGAGGCTGCTCCCCCCGTGGCCCCTGCACCAGCAGCTCCTACACCGGCGGCCCCTGCACCAGCCCCCTCCTGGCCCCTGTCATCTTCTGTCCCTTCCCAGAAAACCTACCAGGGCAGCTACGGTTTCCGTCTGGGCTTCTTGCATTCTGGGACAGCCAAGTCTGTGACTTGCACGTACTCCCCTGCCCTCAACAAGATGTTTTGCCAACTGGCCAAGACCTGCCCTGTGCAGCTGTGGGTTGATTCCACACCCCCGCCCGGCACCCGCGTCCGCGCCATGGCCATCTACAAGCAGTCACAGCACATGACGGAGGTTGTGAGGCGCTGCCCCCACCATGAGCGCTGCTCAGATAGCGATGGTCTGGCCCCTCCTCAGCATCTTATCCGAGTGGAAGGAAATTTGCGTGTGGAGTATTTGGATGACAGAAACACTTTTCGACATAGTGTGGTGGTGCCCTATGAGCCGCCTGAGGTTGGCTCTGACTGTACCACCATCCACTACAACTACATGTGTAACAGTTCCTGCATGGGCGGCATGAACCGGAGGCCCATCCTCACCATCATCACACTGGAAGACTCCAGTGGTAATCTACTGGGACGGAACAGCTTTGAGGTGCGTGTTTGTGCCTGTCCTGGGAGAGACCGGCGCACAGAGGAAGAGAATCTCCGCAAGAAAGGGGAGCCTCACCACGAGCTGCCCCCAGGGAGCACTAAGCGAGCACTGCCCAACAACACCAGCTCCTCTCCCCAGCCAAAGAAGAAACCACTGGATGGAGAATATTTCACCCTTCAGATCCGTGGGCGTGAGCGCTTCGAGATGTTCCGAGAGCTGAATGAGGCCTTGGAACTCAAGGATGCCCAGGCTGGGAAGGAGCCAGGGGGGAGCAGGGCTCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTGACTCAGACTGA"
+      },
+      "ask": [
+        "Что такое синдром Ли-Фраумени?",
+        "Как работает генетическое консультирование?"
+      ]
+    }
+  ]
+}

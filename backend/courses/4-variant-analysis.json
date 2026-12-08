@@ -1,0 +1,364 @@
+{
+  "id": "variant-analysis",
+  "level": 4,
+  "order": 1,
+  "title": "Анализ генетических вариантов",
+  "audience": "Студенты старших курсов, медики, будущие биоинформатики",
+  "description": "Формат FASTA, классификация вариантов по ACMG, база ClinVar и то, как работает и где ошибается нейросеть GeneTutor.",
+  "lessons": [
+    {
+      "id": "fasta",
+      "title": "Формат FASTA",
+      "minutes": 6,
+      "status": "ready",
+      "theory": [
+        {
+          "type": "p",
+          "text": "FASTA — самый распространённый текстовый формат для последовательностей ДНК и белков. С ним работают почти все программы и базы данных."
+        },
+        {
+          "type": "p",
+          "text": "Файл состоит из записей. Каждая запись начинается со строки заголовка со знаком >, а за ней идут строки с самой последовательностью:"
+        },
+        {
+          "type": "code",
+          "text": ">HBB coding sequence, fragment\nATGGTGCACCTGACTCCTGAGGAGAAG"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Одна буква — один нуклеотид: A, T, G, C, иногда N, если нуклеотид неизвестен.",
+            "В одном файле может быть несколько записей. GeneTutor анализирует первую и сообщает, сколько их было.",
+            "Последовательности генов берут из баз NCBI (номера вида NM_ — это мРНК из RefSeq) и Ensembl."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "question": "С какого символа начинается строка заголовка в FASTA?",
+          "options": [
+            "#",
+            "@",
+            ">",
+            "*"
+          ],
+          "answer": 2,
+          "explanation": "Заголовок начинается с >."
+        },
+        {
+          "id": "q2",
+          "question": "Что означает буква N в последовательности ДНК?",
+          "options": [
+            "Азот",
+            "Нонсенс-мутацию",
+            "Неизвестный нуклеотид",
+            "Начало гена"
+          ],
+          "answer": 2,
+          "explanation": "N ставят там, где нуклеотид не удалось определить."
+        },
+        {
+          "id": "q3",
+          "question": "В FASTA-файле три записи. Что сделает GeneTutor?",
+          "options": [
+            "Выдаст ошибку",
+            "Склеит все записи",
+            "Проанализирует первую и сообщит, что записей три",
+            "Проанализирует последнюю"
+          ],
+          "answer": 2,
+          "explanation": "Склеивать разные последовательности нельзя, поэтому берётся первая."
+        }
+      ],
+      "practice": {
+        "type": "upload",
+        "title": "Загрузите настоящий ген",
+        "task": "Найдите ген HBB на сайте NCBI, скачайте его кодирующую последовательность в формате FASTA и загрузите на странице анализа."
+      },
+      "ask": [
+        "Чем FASTA отличается от формата GenBank?",
+        "Где найти последовательность нужного гена?"
+      ]
+    },
+    {
+      "id": "clinvar",
+      "title": "Классификация вариантов и ClinVar",
+      "minutes": 8,
+      "status": "ready",
+      "theory": [
+        {
+          "type": "p",
+          "text": "Когда у человека находят генетический вариант, генетики отвечают на вопрос: может ли он вызывать болезнь? Для этого используют рекомендации ACMG/AMP, по которым вариант относят к одной из пяти категорий:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Патогенный (pathogenic)",
+            "Вероятно патогенный (likely pathogenic)",
+            "Вариант неопределённого значения (VUS)",
+            "Вероятно доброкачественный (likely benign)",
+            "Доброкачественный (benign)"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Классификация опирается на множество данных: как часто вариант встречается в популяции, наследуется ли он вместе с болезнью в семьях, что показывают лабораторные эксперименты и компьютерные предсказания. Компьютерная оценка — только одно из доказательств, и сама по себе она не основание для диагноза."
+        },
+        {
+          "type": "p",
+          "text": "ClinVar — открытая база NCBI, где лаборатории со всего мира публикуют свои классификации вариантов. Нейросеть GeneTutor обучена именно на вариантах из ClinVar."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "question": "Сколько категорий в классификации вариантов ACMG/AMP?",
+          "options": [
+            "2",
+            "3",
+            "5",
+            "10"
+          ],
+          "answer": 2,
+          "explanation": "Пять: от патогенного до доброкачественного, с VUS посередине."
+        },
+        {
+          "id": "q2",
+          "question": "Что означает VUS?",
+          "options": [
+            "Очень опасный вариант",
+            "Вариант неопределённого значения",
+            "Вирусная последовательность",
+            "Вариант, найденный только у здоровых"
+          ],
+          "answer": 1,
+          "explanation": "Variant of uncertain significance: данных пока недостаточно для вывода."
+        },
+        {
+          "id": "q3",
+          "question": "Можно ли поставить диагноз только по оценке компьютерной модели?",
+          "options": [
+            "Да, если вероятность выше 90%",
+            "Да, если это нейросеть",
+            "Нет, это лишь одно из многих доказательств",
+            "Да, для редких болезней"
+          ],
+          "answer": 2,
+          "explanation": "Решение принимают специалисты по совокупности данных."
+        },
+        {
+          "id": "q4",
+          "question": "Что такое ClinVar?",
+          "options": [
+            "Открытая база классификаций генетических вариантов",
+            "Программа для секвенирования",
+            "Название гена",
+            "Частная клиника"
+          ],
+          "answer": 0,
+          "explanation": "ClinVar ведёт NCBI, туда передают данные лаборатории со всего мира."
+        }
+      ],
+      "ask": [
+        "Почему один и тот же вариант разные лаборатории классифицируют по-разному?",
+        "Как вариант из VUS становится патогенным?"
+      ]
+    },
+    {
+      "id": "ml-pathogenicity",
+      "title": "Как нейросеть оценивает мутации и где ошибается",
+      "minutes": 9,
+      "status": "ready",
+      "theory": [
+        {
+          "type": "p",
+          "text": "GeneTutor использует собственную нейросеть, обученную командой на почти 180 тысячах миссенс-вариантов из ClinVar."
+        },
+        {
+          "type": "p",
+          "text": "Для каждой замены нейросеть получает числовое описание: насколько такая замена редка в эволюции (матрица BLOSUM62), насколько различаются аминокислоты (расстояние Грантэма), как меняются гидрофобность, размер, полярность и заряд и какие именно аминокислоты участвуют."
+        },
+        {
+          "type": "p",
+          "text": "Качество проверяли на генах, которых модель не видела при обучении: ROC AUC 0.744. Значение 0.5 означает случайное угадывание, 1.0 — идеальное разделение патогенных и доброкачественных вариантов."
+        },
+        {
+          "type": "h",
+          "text": "Где модель ошибается"
+        },
+        {
+          "type": "p",
+          "text": "Нейросеть не знает, в каком месте белка произошла замена. Серповидноклеточная мутация p.E7V получает около 62% и метку «неопределённая». Её опасность в том, что валин оказывается на поверхности гемоглобина и молекулы начинают слипаться в волокна, а по одной паре аминокислот этого не видно."
+        },
+        {
+          "type": "note",
+          "text": "Это учебная модель. Она помогает понять, какие свойства замены важны, но не ставит диагноз."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "question": "Что означает ROC AUC = 0.5?",
+          "options": [
+            "Модель идеальна",
+            "Модель угадывает не лучше случая",
+            "Модель права для половины пациентов",
+            "Модель обучена наполовину"
+          ],
+          "answer": 1,
+          "explanation": "0.5 — уровень случайного угадывания."
+        },
+        {
+          "id": "q2",
+          "question": "Зачем качество проверяли на генах, которых не было в обучении?",
+          "options": [
+            "Так быстрее",
+            "Чтобы получить число повыше",
+            "Чтобы проверить работу на незнакомых данных, а не запоминание генов",
+            "Других генов не было"
+          ],
+          "answer": 2,
+          "explanation": "Иначе модель могла бы просто запомнить, какие гены «опасные»."
+        },
+        {
+          "id": "q3",
+          "question": "Почему модель недооценивает серповидноклеточную мутацию?",
+          "options": [
+            "Она не знает валин",
+            "Она не знает, где в белке произошла замена",
+            "Гена HBB нет в ClinVar",
+            "Это ошибка в коде"
+          ],
+          "answer": 1,
+          "explanation": "Опасность E7V связана с её положением на поверхности белка."
+        }
+      ],
+      "practice": {
+        "type": "analyze",
+        "title": "Проверьте модель сами",
+        "task": "Запустите анализ, нажмите «Почему?» у найденной мутации и разберитесь, какие свойства замены повлияли на оценку.",
+        "sequence": "ATGGTGCACCTGACTCCTGTGGAGAAG",
+        "reference": "ATGGTGCACCTGACTCCTGAGGAGAAG"
+      },
+      "ask": [
+        "Что такое BLOSUM62?",
+        "Как можно научить модель учитывать положение в белке?"
+      ]
+    },
+    {
+      "id": "final-challenge",
+      "title": "Final Challenge: генетическое расследование",
+      "minutes": 15,
+      "status": "ready",
+      "theory": [
+        {
+          "type": "p",
+          "text": "Пациентке 32 года, у неё обнаружена опухоль молочной железы. У её матери в 40 лет была саркома, у брата в детстве — опухоль мозга. Такая семейная история наводит генетика на мысль о синдроме Ли-Фраумени — наследственной предрасположенности к раку, связанной с геном TP53."
+        },
+        {
+          "type": "p",
+          "text": "TP53 кодирует белок p53, который называют «стражем генома»: он останавливает деление клетки с повреждённой ДНК. Если p53 не работает, клетки с ошибками продолжают делиться."
+        },
+        {
+          "type": "h",
+          "text": "Ваша задача"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Сравните последовательность TP53 пациентки с эталоном в лаборатории.",
+            "Найдите вариант и запишите его в форматах c. и p.",
+            "Определите тип мутации и посмотрите оценку нейросети.",
+            "Подумайте, каких доказательств не хватает для вывода."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Как рассуждает генетик"
+        },
+        {
+          "type": "p",
+          "text": "Сильные доказательства патогенности: вариант уже описан как патогенный в ClinVar, найден у больных родственников и отсутствует у здоровых, функциональные исследования показывают, что белок не работает. Если вариант часто встречается у здоровых людей, это довод в пользу доброкачественности."
+        },
+        {
+          "type": "note",
+          "text": "История пациентки придумана для обучения. Последовательность — настоящая референсная последовательность TP53 (NM_000546.5), в которую внесена одна замена."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "question": "Какой вариант нашёлся у пациентки?",
+          "options": [
+            "c.215C>G",
+            "c.742C>T",
+            "c.524G>A",
+            "c.818G>A"
+          ],
+          "answer": 2,
+          "explanation": "В позиции 524 гуанин заменён на аденин: кодон CGC стал CAC."
+        },
+        {
+          "id": "q2",
+          "question": "Как этот вариант записывается на уровне белка?",
+          "options": [
+            "p.His175Arg",
+            "p.Arg175His",
+            "p.Arg248Trp",
+            "p.Arg175Ter"
+          ],
+          "answer": 1,
+          "explanation": "Аргинин в позиции 175 заменён на гистидин. Это одна из самых частых мутаций TP53 при раке."
+        },
+        {
+          "id": "q3",
+          "question": "К какому типу относится эта мутация?",
+          "options": [
+            "Синонимичная",
+            "Нонсенс",
+            "Миссенс",
+            "Сдвиг рамки"
+          ],
+          "answer": 2,
+          "explanation": "Одна аминокислота заменена другой."
+        },
+        {
+          "id": "q4",
+          "question": "Какие данные сильнее всего подтвердят, что вариант вызывает болезнь в этой семье?",
+          "options": [
+            "Только оценка нейросети",
+            "Вариант описан как патогенный и найден у больных родственников",
+            "Возраст пациентки",
+            "GC-состав гена"
+          ],
+          "answer": 1,
+          "explanation": "Вывод делают по совокупности данных: базы вариантов, семейный анализ, функциональные исследования."
+        },
+        {
+          "id": "q5",
+          "question": "Вариант p.Pro72Arg в TP53 встречается у очень многих здоровых людей. Что это значит?",
+          "options": [
+            "Он точно вызывает рак",
+            "Это нонсенс-мутация",
+            "Его нельзя найти анализом",
+            "Скорее всего, это доброкачественный полиморфизм"
+          ],
+          "answer": 3,
+          "explanation": "Высокая частота у здоровых — довод в пользу доброкачественности."
+        }
+      ],
+      "practice": {
+        "type": "analyze",
+        "title": "Сравните TP53 пациентки с эталоном",
+        "task": "Слева — кодирующая последовательность TP53 пациентки, справа — эталон (1182 нуклеотида). Найдите вариант, определите тип и посмотрите оценку нейросети.",
+        "sequence": "ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCAGACCTATGGAAACTACTTCCTGAAAACAACGTTCTGTCCCCCTTGCCGTCCCAAGCAATGGATGATTTGATGCTGTCCCCGGACGATATTGAACAATGGTTCACTGAAGACCCAGGTCCAGATGAAGCTCCCAGAATGCCAGAGGCTGCTCCCCCCGTGGCCCCTGCACCAGCAGCTCCTACACCGGCGGCCCCTGCACCAGCCCCCTCCTGGCCCCTGTCATCTTCTGTCCCTTCCCAGAAAACCTACCAGGGCAGCTACGGTTTCCGTCTGGGCTTCTTGCATTCTGGGACAGCCAAGTCTGTGACTTGCACGTACTCCCCTGCCCTCAACAAGATGTTTTGCCAACTGGCCAAGACCTGCCCTGTGCAGCTGTGGGTTGATTCCACACCCCCGCCCGGCACCCGCGTCCGCGCCATGGCCATCTACAAGCAGTCACAGCACATGACGGAGGTTGTGAGGCACTGCCCCCACCATGAGCGCTGCTCAGATAGCGATGGTCTGGCCCCTCCTCAGCATCTTATCCGAGTGGAAGGAAATTTGCGTGTGGAGTATTTGGATGACAGAAACACTTTTCGACATAGTGTGGTGGTGCCCTATGAGCCGCCTGAGGTTGGCTCTGACTGTACCACCATCCACTACAACTACATGTGTAACAGTTCCTGCATGGGCGGCATGAACCGGAGGCCCATCCTCACCATCATCACACTGGAAGACTCCAGTGGTAATCTACTGGGACGGAACAGCTTTGAGGTGCGTGTTTGTGCCTGTCCTGGGAGAGACCGGCGCACAGAGGAAGAGAATCTCCGCAAGAAAGGGGAGCCTCACCACGAGCTGCCCCCAGGGAGCACTAAGCGAGCACTGCCCAACAACACCAGCTCCTCTCCCCAGCCAAAGAAGAAACCACTGGATGGAGAATATTTCACCCTTCAGATCCGTGGGCGTGAGCGCTTCGAGATGTTCCGAGAGCTGAATGAGGCCTTGGAACTCAAGGATGCCCAGGCTGGGAAGGAGCCAGGGGGGAGCAGGGCTCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTGACTCAGACTGA",
+        "reference": "ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCAGACCTATGGAAACTACTTCCTGAAAACAACGTTCTGTCCCCCTTGCCGTCCCAAGCAATGGATGATTTGATGCTGTCCCCGGACGATATTGAACAATGGTTCACTGAAGACCCAGGTCCAGATGAAGCTCCCAGAATGCCAGAGGCTGCTCCCCCCGTGGCCCCTGCACCAGCAGCTCCTACACCGGCGGCCCCTGCACCAGCCCCCTCCTGGCCCCTGTCATCTTCTGTCCCTTCCCAGAAAACCTACCAGGGCAGCTACGGTTTCCGTCTGGGCTTCTTGCATTCTGGGACAGCCAAGTCTGTGACTTGCACGTACTCCCCTGCCCTCAACAAGATGTTTTGCCAACTGGCCAAGACCTGCCCTGTGCAGCTGTGGGTTGATTCCACACCCCCGCCCGGCACCCGCGTCCGCGCCATGGCCATCTACAAGCAGTCACAGCACATGACGGAGGTTGTGAGGCGCTGCCCCCACCATGAGCGCTGCTCAGATAGCGATGGTCTGGCCCCTCCTCAGCATCTTATCCGAGTGGAAGGAAATTTGCGTGTGGAGTATTTGGATGACAGAAACACTTTTCGACATAGTGTGGTGGTGCCCTATGAGCCGCCTGAGGTTGGCTCTGACTGTACCACCATCCACTACAACTACATGTGTAACAGTTCCTGCATGGGCGGCATGAACCGGAGGCCCATCCTCACCATCATCACACTGGAAGACTCCAGTGGTAATCTACTGGGACGGAACAGCTTTGAGGTGCGTGTTTGTGCCTGTCCTGGGAGAGACCGGCGCACAGAGGAAGAGAATCTCCGCAAGAAAGGGGAGCCTCACCACGAGCTGCCCCCAGGGAGCACTAAGCGAGCACTGCCCAACAACACCAGCTCCTCTCCCCAGCCAAAGAAGAAACCACTGGATGGAGAATATTTCACCCTTCAGATCCGTGGGCGTGAGCGCTTCGAGATGTTCCGAGAGCTGAATGAGGCCTTGGAACTCAAGGATGCCCAGGCTGGGAAGGAGCCAGGGGGGAGCAGGGCTCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTGACTCAGACTGA"
+      },
+      "ask": [
+        "Что такое синдром Ли-Фраумени?",
+        "Почему p53 называют стражем генома?"
+      ]
+    }
+  ]
+}

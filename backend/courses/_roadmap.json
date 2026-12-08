@@ -1,0 +1,62 @@
+[
+  {
+    "title": "Molecular Biology",
+    "audience": "Студенты",
+    "kind": "course"
+  },
+  {
+    "title": "Bioinformatics",
+    "audience": "Студенты, исследователи",
+    "kind": "course"
+  },
+  {
+    "title": "Medical Genetics",
+    "audience": "Студенты-медики, врачи",
+    "kind": "course"
+  },
+  {
+    "title": "Genomics",
+    "audience": "Студенты старших курсов",
+    "kind": "course"
+  },
+  {
+    "title": "Pharmacogenetics",
+    "audience": "Медики, фармацевты",
+    "kind": "course"
+  },
+  {
+    "title": "Immunogenetics",
+    "audience": "Медики, исследователи",
+    "kind": "course"
+  },
+  {
+    "title": "Инструменты преподавателя",
+    "audience": "Преподаватели",
+    "kind": "feature",
+    "note": "генератор тестов и лабораторных, отчёты по группе"
+  },
+  {
+    "title": "Leaderboards и турниры",
+    "audience": "Школьники, студенты",
+    "kind": "feature",
+    "note": "рейтинг класса, школы, университета"
+  },
+  {
+    "title": "Учебные группы",
+    "audience": "Все",
+    "kind": "feature",
+    "note": "Study Groups, Genetics Club, Study Buddy"
+  },
+  {
+    "title": "Сертификаты",
+    "audience": "Все",
+    "kind": "feature",
+    "note": "за курсы, Virtual Lab и Final Challenge"
+  },
+  {
+    "title": "Premium и Pro",
+    "audience": "Все",
+    "kind": "feature",
+    "note": "безлимитный AI Tutor, Research Mode"
+  }
+]

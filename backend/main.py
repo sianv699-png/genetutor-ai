@@ -1,8 +1,10 @@
+import os
 import time
 
 from fastapi import FastAPI, Depends, HTTPException, Request, UploadFile, File, Form
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -32,6 +34,9 @@ from analysis import (
 )
 from llm import explain_and_tasks, check_answer, LLMError, TOPICS
 from agent import run_agent
+from courses_api import router as courses_router
+from plans import router as plans_router, use_quota
+from classes_api import router as classes_router
 from progress import (
     build_progress,
     tier_status,
@@ -58,14 +63,29 @@ except ImportError:  # модуль объяснения оценки ещё н�
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
+app.include_router(courses_router)  # курсы, уроки, квизы, XP
+app.include_router(plans_router)    # тарифы, дневные лимиты, пробный период
+app.include_router(classes_router)  # кабинет преподавателя
 
-# разрешаем фронтенду (порт 3000) обращаться к серверу (порт 8000)
+# разрешаем фронтенду обращаться к серверу. Для деплоя добавьте адрес сайта в .env:
+# ALLOWED_ORIGINS=http://localhost:3000,https://genetutor.vercel.app
+ALLOWED_ORIGINS = [
+    o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()
+]
+# сайт, открытый с телефона в той же Wi-Fi сети (http://192.168.x.x:3000), тоже разрешён
+ALLOWED_ORIGIN_REGEX = os.getenv(
+    "ALLOWED_ORIGIN_REGEX",
+    r"http://(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}):3000",
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=ALLOWED_ORIGIN_REGEX or None,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# сжатие ответов больше 1 КБ: каталог курсов и анализы уходят по сети в 3–4 раза меньше
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
 class RegisterIn(BaseModel):
@@ -279,14 +299,22 @@ GUEST_MAX_LENGTH = 600       # максимальная длина послед�
 _guest_hits = {}
 
 
-def _guest_allowed(ip: str) -> bool:
+def _rate_allowed(store: dict, ip: str, limit: int) -> bool:
+    """Скользящее окно GUEST_WINDOW_SECONDS: не больше limit запросов с одного адреса."""
     now = time.time()
-    hits = [t for t in _guest_hits.get(ip, []) if now - t < GUEST_WINDOW_SECONDS]
-    allowed = len(hits) < GUEST_MAX_REQUESTS
+    if len(store) > 10_000:  # чистим адреса без свежих запросов, чтобы словарь не рос бесконечно
+        for key in [k for k, v in store.items() if not v or now - v[-1] >= GUEST_WINDOW_SECONDS]:
+            del store[key]
+    hits = [t for t in store.get(ip, []) if now - t < GUEST_WINDOW_SECONDS]
+    allowed = len(hits) < limit
     if allowed:
         hits.append(now)
-    _guest_hits[ip] = hits
+    store[ip] = hits
     return allowed
+
+
+def _guest_allowed(ip: str) -> bool:
+    return _rate_allowed(_guest_hits, ip, GUEST_MAX_REQUESTS)
 
 
 @app.post("/api/guest/analyze")
@@ -316,13 +344,7 @@ _explain_hits = {}
 
 
 def _explain_allowed(ip: str) -> bool:
-    now = time.time()
-    hits = [t for t in _explain_hits.get(ip, []) if now - t < GUEST_WINDOW_SECONDS]
-    allowed = len(hits) < EXPLAIN_MAX_REQUESTS
-    if allowed:
-        hits.append(now)
-    _explain_hits[ip] = hits
-    return allowed
+    return _rate_allowed(_explain_hits, ip, EXPLAIN_MAX_REQUESTS)
 
 
 class MlExplainIn(BaseModel):
@@ -353,6 +375,7 @@ def ml_explain(data: MlExplainIn, request: Request):
 
 @app.post("/api/explain")
 def explain(data: ExplainIn, user: User = Depends(get_current_user)):
+    use_quota(user.id, "explain")  # лимит бесплатного тарифа
     try:
         return explain_and_tasks(data.result, data.tier)
     except LLMError as e:
@@ -466,6 +489,7 @@ def agent_chat(data: AgentIn, user: User = Depends(get_current_user)):
     message = data.message.strip()
     if not message:
         raise HTTPException(status_code=400, detail="Введите сообщение")
+    use_quota(user.id, "agent")  # лимит бесплатного тарифа
     try:
         return run_agent(user.id, message, data.history)
     except LLMError as e:

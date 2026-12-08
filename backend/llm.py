@@ -7,6 +7,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from ai_fallback import cache_get, cache_key, cache_put, offline_check, offline_explain
+
 
 # Загружаем переменные из .env в корне проекта
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
@@ -236,6 +238,25 @@ def _parse_json(text: str) -> dict:
 
 
 def explain_and_tasks(result: dict, tier: int = 0) -> dict:
+    """Объяснение и задания с кэшем и резервным режимом (см. ai_fallback.py)."""
+    try:
+        tier = int(tier)
+    except (TypeError, ValueError):
+        tier = 0
+    key = cache_key("explain", [make_facts(result), tier])
+    cached = cache_get(key)
+    if cached:
+        return cached
+    try:
+        data = _explain_and_tasks_llm(result, tier)
+    except LLMError as e:
+        print(f"[llm] резервный режим объяснения: {e}")
+        return offline_explain(result, tier)
+    cache_put(key, data)
+    return data
+
+
+def _explain_and_tasks_llm(result: dict, tier: int = 0) -> dict:
     """
     Объясняет результаты анализа и генерирует задания.
 
@@ -306,7 +327,22 @@ def explain_and_tasks(result: dict, tier: int = 0) -> dict:
     }
 
 
-def check_answer(
+def check_answer(result: dict, question: str, reference_answer: str, student_answer: str) -> dict:
+    """Проверка ответа с кэшем и резервным режимом (см. ai_fallback.py)."""
+    key = cache_key("check", [question, reference_answer, " ".join(student_answer.lower().split())])
+    cached = cache_get(key)
+    if cached:
+        return cached
+    try:
+        data = _check_answer_llm(result, question, reference_answer, student_answer)
+    except LLMError as e:
+        print(f"[llm] резервный режим проверки: {e}")
+        return offline_check(reference_answer, student_answer)
+    cache_put(key, data)
+    return data
+
+
+def _check_answer_llm(
     result: dict,
     question: str,
     reference_answer: str,

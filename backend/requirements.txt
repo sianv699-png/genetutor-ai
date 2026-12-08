@@ -1,13 +1,28 @@
+# Server
 fastapi
 uvicorn[standard]
-biopython
-python-dotenv
 python-multipart
+python-dotenv
+
+# Database (PostgreSQL / Supabase; SQLite needs nothing extra)
+sqlalchemy>=2.0
+psycopg[binary]
+
+# Auth
 bcrypt
 pyjwt
-pymongo[srv]
-google-genai
-torch
-biopython
 
-python-multipart
+# Analysis and AI
+biopython
+google-genai
+
+# Neural network and fallback model (ml/)
+numpy
+joblib
+scikit-learn
+torch
+
+# Only for training models (ml/train.py, ml/nn/train_nn.py):
+# pandas
+
+# Tests: pip install pytest httpx, then run: pytest

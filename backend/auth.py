@@ -1,5 +1,6 @@
 import os
 import datetime
+import secrets
 from pathlib import Path
 
 import bcrypt
@@ -13,7 +14,13 @@ from database import get_db
 from models import User
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-secret")
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    # Раньше здесь был запасной ключ "dev-only-secret": он лежит в публичном репозитории,
+    # и с ним любой мог бы подделать токен. Теперь без ключа создаётся случайный на время работы
+    # сервера (после перезапуска нужно войти заново). Для деплоя задайте SECRET_KEY в .env.
+    SECRET_KEY = secrets.token_urlsafe(48)
+    print("ВНИМАНИЕ: SECRET_KEY не задан в .env, используется временный ключ. Входы сбросятся после перезапуска.")
 bearer = HTTPBearer()
 
 
@@ -43,9 +50,11 @@ def get_current_user(
     """Достаёт пользователя по токену. Используется в защищённых эндпоинтах."""
     try:
         data = jwt.decode(creds.credentials, SECRET_KEY, algorithms=["HS256"])
-        user = db.get(User, int(data["sub"]))
-    except Exception:
+        user_id = int(data["sub"])
+    except (jwt.PyJWTError, KeyError, TypeError, ValueError):
         raise HTTPException(status_code=401, detail="Недействительный токен")
+    # ошибка базы данных — это 500, а не «выйдите из аккаунта», поэтому запрос вне try
+    user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status_code=401, detail="Пользователь не найден")
     return user

@@ -1,0 +1,21 @@
+# Заменить CASE_TIERS в backend/progress.py
+CASE_TIERS = {
+    "hbb-sickle": 1,
+    "hbb-silent": 1,
+    "hbb-his3-snp": 1,
+    "hbb-hbc": 2,
+    "hbb-hbe": 2,
+    "hbb-d-punjab": 2,
+    "tp53-d21-syn": 2,
+    "hbb-nonsense": 3,
+    "hbb-k18-stop": 3,
+    "hbb-o-arab": 3,
+    "tp53-p72r": 3,
+    "tp53-g245s": 3,
+    "tp53-r175h": 4,
+    "tp53-r248w": 4,
+    "tp53-r248q": 4,
+    "tp53-r273h": 4,
+    "tp53-r306x": 4,
+    "hbb-start-loss": 4,
+}

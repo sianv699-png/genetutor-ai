@@ -239,7 +239,7 @@ body::after {
 }
 
 .btn-ghost:hover {
-  background: #f5e9e8;
+  background: #f4f8fc;
 }
 
 .btn-ghost:disabled {
@@ -450,7 +450,7 @@ select:focus-visible {
   height: 8px;
   overflow: hidden;
   border-radius: 999px;
-  background: #ece4e3;
+  background: #dbe5f2;
 }
 
 .fill-good {

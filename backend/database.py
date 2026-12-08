@@ -20,7 +20,9 @@ elif DATABASE_URL.startswith("postgresql://"):
 # SQLite нужна только как запасной локальный вариант без интернета
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True, connect_args=connect_args)
+# pool_pre_ping проверяет соединение перед запросом, pool_recycle пересоздаёт его каждые 5 минут:
+# пулер Supabase закрывает простаивающие соединения, и без этого первый запрос после паузы падает
+engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=300, connect_args=connect_args)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 Base = declarative_base()
 

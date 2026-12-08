@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { API_URL } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 
 const TITLES = {
   charge: "Заряд",
@@ -88,26 +88,20 @@ export default function MlExplain({ m, onClose }) {
     let cancelled = false;
     async function load() {
       try {
-        const res = await fetch(`${API_URL}/api/ml/explain`, {
+        const json = await apiFetch("/api/ml/explain", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+          auth: false,
+          body: {
             ref_aa: m.ref_aa,
             alt_aa: m.alt_aa,
             nt_ref: m.ref,
             nt_alt: m.alt,
             codon_pos: (m.position - 1) % 3 + 1,
-          }),
+          },
         });
-        const json = await res.json();
-        if (cancelled) return;
-        if (!res.ok) {
-          setError(json.detail || "Не удалось получить объяснение");
-          return;
-        }
-        setData(json);
-      } catch {
-        if (!cancelled) setError("Не удалось связаться с сервером.");
+        if (!cancelled) setData(json);
+      } catch (e) {
+        if (!cancelled) setError(e.message);
       }
     }
     load();

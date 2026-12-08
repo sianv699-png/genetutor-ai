@@ -1,0 +1,222 @@
+/* GeneTutor: спокойная голубая тема. Подключается в layout.tsx ПОСЛЕ globals.css.
+   Перекрашивает переменные из globals.css, поэтому меняются все классы, которые на них опираются.
+   Шрифты подключаются в layout.tsx через next/font/local (файлы в app/fonts). */
+
+:root {
+  --font-manrope: var(--font-manrope-cyr), var(--font-manrope-lat);
+  --font-mono: var(--font-mono-cyr), var(--font-mono-lat);
+  --gt-bg: #f4f8fc;
+  --gt-surface: #ffffff;
+  --gt-ink: #14233b;
+  --gt-muted: #5a6b84;
+  --gt-primary: #1d6ad2;
+  --gt-primary-hover: #1857b0;
+  --gt-soft: #e3eefb;
+  --gt-border: #dbe5f2;
+  --gt-danger: #d64545;
+
+  /* переменные из globals.css в голубой гамме */
+  --bg: var(--gt-bg);
+  --surface: var(--gt-surface);
+  --surface-soft: #eaf2fc;
+  --border: var(--gt-border);
+  --text: var(--gt-ink);
+  --muted: var(--gt-muted);
+  --accent: var(--gt-primary);
+  --accent-strong: var(--gt-primary-hover);
+  --lavender: #8fa6c4;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--gt-bg);
+  color: var(--gt-ink);
+  font-family: var(--font-manrope), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+::selection {
+  background: var(--gt-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gt-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- существующие классы в новых цветах ---------- */
+.muted {
+  color: var(--gt-muted);
+}
+
+.science-label {
+  font-family: inherit;
+  color: var(--gt-primary);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.card {
+  background: var(--gt-surface);
+  border: 1px solid var(--gt-border);
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 2px rgb(20 35 59 / 0.04);
+}
+
+.btn {
+  border-radius: 9999px;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn-primary {
+  background: var(--gt-primary);
+  color: #fff;
+  box-shadow: 0 8px 20px -10px rgb(29 106 210 / 0.7);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--gt-primary-hover);
+}
+.btn-ghost {
+  background: var(--gt-surface);
+  color: var(--gt-ink);
+  border: 1px solid var(--gt-border);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--gt-primary);
+  color: var(--gt-primary);
+}
+
+.badge.b-lav {
+  background: var(--gt-soft);
+  color: var(--gt-primary-hover);
+}
+
+.link {
+  color: var(--gt-primary);
+}
+
+/* красный остаётся там, где он означает «плохо» или «мутация» */
+.fill-bad {
+  background: var(--gt-danger);
+}
+
+.track {
+  background: var(--gt-border);
+}
+
+.medal-on {
+  background: var(--gt-primary);
+}
+
+.b-blue {
+  background: var(--gt-soft);
+  color: var(--gt-primary-hover);
+  border-color: #c6dbf5;
+}
+
+.spinner {
+  border-color: rgb(29 106 210 / 0.15);
+  border-top-color: var(--gt-primary);
+}
+
+.input {
+  border-color: var(--gt-border);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--gt-primary);
+  box-shadow: 0 0 0 4px rgb(29 106 210 / 0.12);
+}
+
+.tint {
+  background: var(--gt-soft);
+  border-radius: 1rem;
+}
+
+.science-panel {
+  background: #eaf2fc;
+  border: 1px solid var(--gt-border);
+  border-radius: 1.5rem;
+}
+
+.panel-ink {
+  background: #13243f;
+  border-radius: 1.25rem;
+}
+
+/* ---------- сцена первого экрана: мутация A→T ---------- */
+.gt-nt {
+  position: relative;
+  display: inline-grid;
+  width: 1.1em;
+  height: 1.5em;
+  place-items: center;
+}
+.gt-nt-old,
+.gt-nt-new {
+  grid-area: 1 / 1;
+}
+/* конечное состояние задано без анимации: так его увидят те, кто отключил движение */
+.gt-nt-old {
+  opacity: 0;
+  animation: gt-out 0.45s ease-in 1.2s both;
+}
+.gt-nt-new {
+  color: #fff;
+  background: var(--gt-danger);
+  border-radius: 0.35em;
+  padding: 0 0.15em;
+  animation: gt-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1.2) 1.55s both;
+}
+@keyframes gt-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-70%); }
+}
+@keyframes gt-in {
+  from { opacity: 0; transform: translateY(70%) scale(0.8); }
+  to { opacity: 1; transform: none; }
+}
+
+/* подпись и превью появляются после мутации */
+.gt-appear {
+  animation: gt-fade 0.6s ease both;
+  animation-delay: var(--gt-delay, 0s);
+}
+@keyframes gt-fade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* Модальные окна (нативный <dialog>): кабинет преподавателя */
+.gt-dialog {
+  margin: auto; /* сброс стилей Tailwind убирает центрирование <dialog> */
+  width: min(42rem, 94vw);
+  max-height: 90vh;
+  padding: 0;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--gt-surface);
+  color: var(--gt-ink);
+  box-shadow: 0 30px 80px -30px rgb(20 35 59 / 0.45);
+}
+.gt-dialog::backdrop {
+  background: rgb(20 35 59 / 0.45);
+}

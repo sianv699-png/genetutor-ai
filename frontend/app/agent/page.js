@@ -1,56 +1,44 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { API_URL, getToken, logout } from "@/lib/api";
+import Link from "next/link";
+import { apiFetch } from "@/lib/api";
+import { PageError, PageLoader } from "@/components/PageState";
 
 const TOOL_LABELS = {
   analyze_dna: "Анализ ДНК",
   compare_sequences: "Сравнение последовательностей",
   codon_lookup: "Таблица кодонов",
   get_my_recent_analyses: "История анализов",
-  predict_missense_impact: "ML-модель",
+  predict_missense_impact: "Нейросеть",
 };
 
 const SUGGESTIONS = [
-  "Сравни ATGGTGCACCTGACTCCTGAGGAGAAG и ATGGTGCACCTGACTCCTGTGGAGAAG. Что это за мутация?",
-  "Какую аминокислоту кодирует GAG, а какую GTG?",
-  "Покажи мои последние анализы",
-  "Объясни, чем миссенс-мутация отличается от нонсенс",
+  ["Найти мутацию", "Сравни ATGGTGCACCTGACTCCTGAGGAGAAG и ATGGTGCACCTGACTCCTGTGGAGAAG. Что это за мутация?"],
+  ["Кодоны", "Какую аминокислоту кодирует GAG, а какую GTG?"],
+  ["Мои анализы", "Покажи мои последние анализы"],
+  ["Объяснить тему", "Объясни, чем миссенс-мутация отличается от нонсенс"],
 ];
 
 export default function Agent() {
-  const router = useRouter();
   const [user, setUser] = useState(null);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [limited, setLimited] = useState(false);
   const bottomRef = useRef(null);
 
   useEffect(() => {
     async function checkUser() {
-      const token = getToken();
-      if (!token) {
-        router.push("/login");
-        return;
-      }
       try {
-        const res = await fetch(`${API_URL}/api/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) {
-          logout();
-          router.push("/login");
-          return;
-        }
-        setUser(await res.json());
-      } catch {
-        router.push("/login");
+        setUser(await apiFetch("/api/me"));
+      } catch (e) {
+        if (e.status !== 401) setError(e.message);
       }
     }
     checkUser();
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -59,38 +47,21 @@ export default function Agent() {
   async function send(text) {
     const message = (text ?? input).trim();
     if (!message || loading) return;
-
     setError("");
+    setLimited(false);
     setInput("");
     const history = messages.map((m) => ({ role: m.role, text: m.text }));
     setMessages((prev) => [...prev, { role: "user", text: message }]);
     setLoading(true);
-
     try {
-      const res = await fetch(`${API_URL}/api/agent`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify({ message, history }),
-      });
-      const data = await res.json();
-      if (res.status === 401) {
-        logout();
-        router.push("/login");
-        return;
-      }
-      if (!res.ok) {
-        setError(data.detail || "Ошибка агента");
-        return;
-      }
+      const data = await apiFetch("/api/agent", { method: "POST", body: { message, history } });
       setMessages((prev) => [
         ...prev,
-        { role: "model", text: data.reply, tools: data.tools_used || [] },
+        { role: "model", text: data.reply, tools: data.tools_used || [], offline: Boolean(data.offline) },
       ]);
-    } catch {
-      setError("Не удалось связаться с сервером. Запущен ли бэкенд?");
+    } catch (e) {
+      setLimited(e.status === 429);
+      if (e.status !== 401) setError(e.message);
     } finally {
       setLoading(false);
     }
@@ -104,36 +75,43 @@ export default function Agent() {
   }
 
   if (!user) {
-    return (
-      <main className="flex min-h-[60vh] items-center justify-center">
-        <span className="spinner" />
-      </main>
-    );
+    return error ? <PageError message={error} /> : <PageLoader />;
   }
 
   return (
     <main className="w-full min-w-0">
-      <div className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
-        <span className="science-label">ИИ-агент</span>
-        <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-5xl">GeneTutor-репетитор</h1>
-        <p className="muted mt-4 leading-7">
-          Задавайте вопросы по генетике. Агент сам вызывает инструменты анализа, чтобы расчёты были
-          точными, и объясняет результат.
-        </p>
+      <div className="mx-auto w-full max-w-4xl px-5 py-10 sm:px-8 sm:py-14">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="science-label">ИИ-репетитор</span>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Спросите про генетику</h1>
+            <p className="muted mt-3 max-w-2xl leading-7">
+              Репетитор сам вызывает инструменты анализа и нейросеть, поэтому числа в ответах посчитаны
+              кодом, а не придуманы.
+            </p>
+          </div>
+          {messages.length > 0 && (
+            <button type="button" onClick={() => setMessages([])} className="btn btn-ghost btn-sm">
+              Новый диалог
+            </button>
+          )}
+        </div>
 
-        <section className="card mt-8 flex min-h-[26rem] min-w-0 flex-col p-4 sm:p-5">
-          <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <section className="card mt-8 flex min-h-[32rem] min-w-0 flex-col overflow-hidden">
+          <div className="flex min-w-0 flex-1 flex-col gap-5 p-5 sm:p-6">
             {messages.length === 0 && (
-              <div className="my-auto py-6">
-                <p className="label mb-3 text-center">Попробуйте спросить</p>
-                <div className="flex flex-col gap-2">
-                  {SUGGESTIONS.map((s) => (
+              <div className="my-auto py-4">
+                <p className="text-center font-semibold">С чего начать?</p>
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {SUGGESTIONS.map(([title, s]) => (
                     <button
                       key={s}
+                      type="button"
                       onClick={() => send(s)}
-                      className="rounded-xl border border-[#2B2D42]/12 bg-white px-4 py-3 text-left text-sm leading-6 transition-colors hover:bg-[#f5e9e8]"
+                      className="rounded-2xl border border-[#dbe5f2] bg-white p-4 text-left transition-colors hover:border-[#1d6ad2] hover:bg-[#f4f8fc]"
                     >
-                      {s}
+                      <span className="text-sm font-bold text-[#1f64c4]">{title}</span>
+                      <span className="mt-1 block break-words text-sm leading-6 text-[#34465f]">{s}</span>
                     </button>
                   ))}
                 </div>
@@ -141,63 +119,78 @@ export default function Agent() {
             )}
 
             {messages.map((m, i) => (
-              <div
-                key={i}
-                className={`flex min-w-0 flex-col gap-1.5 ${
-                  m.role === "user" ? "items-end" : "items-start"
-                }`}
-              >
-                <div
-                  className={`max-w-[88%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-6 ${
-                    m.role === "user" ? "bg-[#2B2D42] text-white" : "bg-[#f5e9e8] text-[#2B2D42]"
-                  }`}
-                >
-                  {m.text}
-                </div>
-                {m.tools && m.tools.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {[...new Set(m.tools)].map((t) => (
-                      <span key={t} className="badge b-lav">
-                        Инструмент: {TOOL_LABELS[t] || t}
-                      </span>
-                    ))}
-                  </div>
+              <div key={i} className={`flex min-w-0 gap-3 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
+                {m.role !== "user" && (
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#1d6ad2] text-xs font-bold text-white" aria-hidden="true">
+                    ИИ
+                  </span>
                 )}
+                <div className={`flex min-w-0 max-w-[85%] flex-col gap-2 ${m.role === "user" ? "items-end" : "items-start"}`}>
+                  <div
+                    className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-[15px] leading-7 ${
+                      m.role === "user"
+                        ? "rounded-br-md bg-[#14233b] text-white"
+                        : "rounded-bl-md bg-[#eef3f9] text-[#14233b]"
+                    }`}
+                  >
+                    {m.text}
+                  </div>
+                  {(m.offline || (m.tools && m.tools.length > 0)) && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {m.offline && <span className="badge b-amber">Резервный режим</span>}
+                      {[...new Set(m.tools || [])].map((t) => (
+                        <span key={t} className="badge b-lav">
+                          {TOOL_LABELS[t] || t}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
 
             {loading && (
-              <div className="muted flex items-center gap-2 text-sm">
-                <span className="spinner" /> Агент думает...
+              <div className="flex items-center gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#1d6ad2] text-xs font-bold text-white" aria-hidden="true">
+                  ИИ
+                </span>
+                <span className="muted flex items-center gap-2 rounded-2xl bg-[#eef3f9] px-4 py-3 text-sm">
+                  <span className="spinner" /> Считаю и думаю...
+                </span>
               </div>
             )}
             <div ref={bottomRef} />
           </div>
 
-          {error && <p className="alert-error mt-4">{error}</p>}
+          {error && (
+            <div className="alert-error mx-5 mb-3">
+              <p>{error}</p>
+              {limited && (
+                <Link href="/pricing" className="link mt-2 inline-block font-semibold">
+                  Посмотреть тарифы →
+                </Link>
+              )}
+            </div>
+          )}
 
-          <div className="rule-t mt-4 flex gap-3 pt-4">
+          <div className="flex gap-3 border-t border-[#dbe5f2] bg-[#f8fbfe] p-4">
             <textarea
-              className="input h-14 resize-none text-sm"
-              placeholder="Напишите вопрос... (Enter для отправки)"
+              className="input h-14 flex-1 resize-none text-sm"
+              placeholder="Напишите вопрос или вставьте последовательность (Enter — отправить, Shift+Enter — новая строка)"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               aria-label="Сообщение"
             />
-            <button
-              onClick={() => send()}
-              disabled={loading || !input.trim()}
-              className="btn btn-primary"
-            >
+            <button type="button" onClick={() => send()} disabled={loading || !input.trim()} className="btn btn-primary self-stretch">
               Отправить
             </button>
           </div>
         </section>
 
         <p className="muted mt-4 text-xs leading-5">
-          Ответы сгенерированы ИИ и могут содержать неточности. Информация учебная и не является
-          медицинской.
+          Ответы сгенерированы ИИ и могут содержать неточности. Если ИИ недоступен, репетитор отвечает в
+          резервном режиме по расчётам. Информация учебная и не является медицинской.
         </p>
       </div>
     </main>
