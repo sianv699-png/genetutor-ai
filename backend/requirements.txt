@@ -1,4 +1,7 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 # Server
+
 fastapi
 uvicorn[standard]
 python-multipart
